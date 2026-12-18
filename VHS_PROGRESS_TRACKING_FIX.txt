@@ -1,0 +1,6 @@
+VHS Detailed Progress Tracking Runtime Fix
+Build: 2026-12-17
+Dashboard panel ID: vhsDetailedProgress
+Renderer: vhs-dashboard.js
+Post-auth refresh: auth.js calls VHS_RENDER_DASHBOARD after revealing the dashboard.
+Storage: dsa-learning-progress-v1 (existing browser-local progress store).

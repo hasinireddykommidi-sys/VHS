@@ -1,0 +1,19 @@
+.venv/
+.tts-cache/
+voices/
+__pycache__/
+*.py[cod]
+.DS_Store
+.firebase/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Private credentials
+*service-account*.json
+*firebase-adminsdk*.json
+*.pem
+*.key
+secrets/

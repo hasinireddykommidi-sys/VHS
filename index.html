@@ -1,0 +1,1472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VHS | DSA Learning</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mascot" aria-hidden="true"><span class="mascot-eye"></span><span class="mascot-eye"></span><span class="mascot-smile">⌣</span></span>
+    <span class="brand-mark">&lt;/&gt;</span>
+    <span class="brand-copy"><span class="brand-name">VHS · DSA Learning</span><span class="brand-tagline">Visual Hands-On Simulator</span></span>
+  </div>
+  <label class="narration-toggle">
+    <input type="checkbox" id="narrationToggle">
+    <span>🔊 Narration</span>
+  </label>
+  <label class="narration-toggle">
+    <input type="checkbox" id="soundToggle">
+    <span>🎵 Sound</span>
+  </label>
+  <div class="vhs-account-controls" id="vhsAccountControls" hidden>
+    <button type="button" class="vhs-profile-button" id="vhsOpenProfile">My profile</button>
+    <span class="vhs-user-label" id="vhsUserLabel">Signed in</span>
+    <button type="button" class="vhs-logout-button" id="vhsLogoutButton">Log out</button>
+  </div>
+  <div class="ui-actions" aria-label="Appearance and accessibility controls">
+    <button class="ui-action" id="themeToggle" type="button" aria-label="Switch theme" title="Switch light or dark theme">☀️</button>
+    <button class="ui-action" id="accessibilityToggle" type="button" aria-expanded="false" aria-controls="accessibilityPanel" title="Accessibility settings">♿</button>
+    <div class="accessibility-panel" id="accessibilityPanel" hidden>
+      <div><strong>Accessibility & Experience</strong><span>Adjust readability, motion and visual feedback.</span></div>
+      <label class="settings-select"><span>Sound style</span><select id="soundStyleSelect" aria-label="Sound style"><option value="playful">Playful</option><option value="minimal">Minimal</option><option value="classic">Classic</option><option value="off">Off</option></select></label>
+      <label><input type="checkbox" id="largeTextToggle"> Larger text</label>
+      <label><input type="checkbox" id="contrastToggle"> High contrast</label>
+      <p class="narration-voice-note">VHS prefers an available female English voice in your browser. Voice availability depends on your device and browser.</p>
+      <button type="button" id="narrationVoiceTest" class="secondary-button">Test voice</button>
+      <p id="narrationVoiceStatus" class="narration-voice-status" aria-live="polite">Using your browser's default built-in voice.</p>
+      <label><input type="checkbox" id="motionToggle"> Reduce motion</label>
+    </div>
+  </div>
+</header>
+
+<section class="vhs-auth-gate" id="vhsAuthGate">
+  <div class="vhs-auth-card">
+    <div class="vhs-auth-brand">
+      <span class="vhs-auth-mark">&lt;/&gt;</span>
+      <div>
+        <strong>VHS · DSA Learning</strong>
+        <small>Visual Hands-On Simulator</small>
+      </div>
+    </div>
+    <div class="vhs-auth-heading">
+      <p class="vhs-eyebrow">YOUR LEARNING WORKSPACE</p>
+      <h1 id="vhsAuthTitle">Welcome back</h1>
+      <p id="vhsAuthSubtitle">Sign in to continue your DSA learning journey.</p>
+    </div>
+    <div class="vhs-auth-switch" role="tablist" aria-label="Account action">
+      <button type="button" class="active" id="vhsShowLogin" role="tab" aria-selected="true">Log in</button>
+      <button type="button" id="vhsShowSignup" role="tab" aria-selected="false">Create account</button>
+    </div>
+    <form id="vhsLoginForm" class="vhs-auth-form">
+      <label>Email address
+        <input type="email" id="vhsLoginEmail" autocomplete="email" required placeholder="you@example.com">
+      </label>
+      <label>Password
+        <input type="password" id="vhsLoginPassword" autocomplete="current-password" required minlength="6" placeholder="Enter your password">
+      </label>
+      <button type="submit" class="vhs-auth-submit" id="vhsLoginSubmit">Log in</button>
+    </form>
+    <form id="vhsSignupForm" class="vhs-auth-form" hidden>
+      <label>Display name
+        <input type="text" id="vhsSignupName" autocomplete="name" required minlength="2" maxlength="40" placeholder="Your name">
+      </label>
+      <label>Email address
+        <input type="email" id="vhsSignupEmail" autocomplete="email" required placeholder="you@example.com">
+      </label>
+      <label>Password
+        <input type="password" id="vhsSignupPassword" autocomplete="new-password" required minlength="6" placeholder="At least 6 characters">
+      </label>
+      <button type="submit" class="vhs-auth-submit" id="vhsSignupSubmit">Create account</button>
+    </form>
+    <p class="vhs-auth-message" id="vhsAuthMessage" role="status" aria-live="polite">Connecting to Firebase…</p>
+    <p class="vhs-auth-footnote">Your learning progress is associated with your account. Never share your password.</p>
+  </div>
+</section>
+
+<section class="vhs-dashboard" id="vhsDashboard" hidden>
+  <div class="vhs-dashboard-heading">
+    <div>
+      <p class="vhs-eyebrow">VISUAL HANDS-ON SIMULATOR</p>
+      <h1>DSA Learning Path</h1>
+      <p class="vhs-subtitle">Choose a topic, explore its algorithms and track your learning journey.</p>
+    </div>
+    <div class="vhs-overall-progress">
+      <span class="vhs-progress-label">YOUR PROGRESS</span>
+      <strong id="vhsOverallPercent">0%</strong>
+      <div class="vhs-progress-track"><span id="vhsOverallFill"></span></div>
+      <small id="vhsOverallCount">0 of 31 topics completed</small>
+    </div>
+  </div>
+  <section id="vhsDetailedProgress" class="vhs-detailed-progress" aria-live="polite" aria-label="Detailed learning progress">
+    <div class="vhs-detail-topline">
+      <div><span class="vhs-progress-label">LEARNING OVERVIEW</span><h2>Detailed progress</h2>
+      <p>Track completed algorithms, explored topics, remaining work and LeetCode practice.</p></div>
+      <span class="vhs-detail-saved">Saved on this device</span>
+    </div>
+    <div class="vhs-detail-stats">
+      <article><small>Completed</small><strong id="vhsDetailCompleted">0</strong><span id="vhsDetailCompletedTotal">of 0 algorithms</span></article>
+      <article><small>Explored</small><strong id="vhsDetailExplored">0</strong><span>topics opened</span></article>
+      <article><small>Remaining</small><strong id="vhsDetailRemaining">0</strong><span>to complete</span></article>
+      <article><small>LeetCode</small><strong id="vhsDetailLeetCode">0</strong><span id="vhsDetailLeetCodeTotal">of 0 marked done</span></article>
+    </div>
+    <div class="vhs-detail-columns">
+      <section><h3>Progress by category</h3><div class="vhs-detail-categories" id="vhsDetailCategories"><p>Category progress will appear here.</p></div></section>
+      <section><h3>Recent activity</h3><ul class="vhs-detail-activity" id="vhsDetailActivity"><li class="vhs-activity-empty">Your learning activity will appear here as you explore topics.</li></ul></section>
+    </div>
+  </section>
+  <div class="vhs-roadmap-layout">
+    <div class="vhs-topic-list">
+      <div class="vhs-section-heading">
+        <h2>Learning topics</h2>
+        <span>Expand a topic to view its algorithms</span>
+      </div>
+      <div id="vhsTopicAccordion" class="vhs-topic-accordion"></div>
+
+    </div>
+    <aside class="vhs-learning-note">
+      <span class="vhs-note-icon" aria-hidden="true">⌘</span>
+      <h3>Learn by visualizing</h3>
+      <p>Open an algorithm to see its step-by-step execution, understand the logic and practice with your own input.</p>
+      <div class="vhs-note-points">
+        <span>Step-by-step animations</span>
+        <span>Theory and code explanations</span>
+        <span>Personal completion tracking</span>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section class="vhs-modal" id="vhsProfileModal" hidden aria-modal="true" role="dialog" aria-labelledby="vhsProfileTitle">
+  <div class="vhs-modal-card">
+    <button class="vhs-modal-close" type="button" data-close-modal="vhsProfileModal" aria-label="Close">×</button>
+    <p class="vhs-eyebrow">YOUR LEARNING ACCOUNT</p><h2 id="vhsProfileTitle">My profile</h2><p id="vhsProfileHint">Your learning summary and quiz history appear here.</p>
+    <div class="vhs-profile-summary"><div class="vhs-avatar" id="vhsProfileAvatar">V</div><div><strong id="vhsProfileName">VHS learner</strong><small id="vhsProfileEmail"></small></div></div>
+    <form id="vhsProfileForm" class="vhs-profile-form"><label>Display name<input id="vhsProfileNameInput" maxlength="40" minlength="2" required></label><button type="submit">Save profile</button><p id="vhsProfileMessage" role="status"></p></form>
+    <div class="vhs-profile-stats" id="vhsProfileStats"></div>
+    <h3>Category quiz history</h3><div id="vhsQuizHistory" class="vhs-quiz-history">No category quizzes completed yet.</div>
+  </div>
+</section>
+<section class="vhs-modal" id="vhsTheoryModal" hidden aria-modal="true" role="dialog" aria-labelledby="vhsTheoryTitle">
+  <div class="vhs-modal-card vhs-theory-card"><button class="vhs-modal-close" type="button" data-close-modal="vhsTheoryModal" aria-label="Close">×</button><p class="vhs-eyebrow">TEXTBOOK NOTES</p><h2 id="vhsTheoryTitle">Algorithm theory</h2><div id="vhsTheoryBody"></div></div>
+</section>
+<section class="vhs-modal" id="vhsQuizModal" hidden aria-modal="true" role="dialog" aria-labelledby="vhsQuizTitle">
+  <div class="vhs-modal-card vhs-quiz-card"><button class="vhs-modal-close" type="button" data-close-modal="vhsQuizModal" aria-label="Close">×</button><p class="vhs-eyebrow">CATEGORY ASSESSMENT</p><h2 id="vhsQuizTitle">Category quiz</h2><div id="vhsQuizBody"></div></div>
+</section>
+<div class="vhs-visualizer-toolbar" id="vhsVisualizerToolbar" hidden>
+  <button type="button" class="vhs-back-button" id="vhsBackToTopics">← Back to topics</button>
+  <div class="vhs-current-topic">
+    <span id="vhsBreadcrumbCategory">Sorting</span>
+    <span aria-hidden="true">/</span>
+    <strong id="vhsBreadcrumbAlgorithm">Bubble Sort</strong>
+  </div>
+  <button type="button" class="vhs-mark-complete" id="vhsMarkComplete">Mark as completed</button>
+</div>
+
+<nav class="category-tabs" id="categoryTabs">
+  <button class="category-tab active" data-category="data-structures">Data Structures</button>
+  <button class="category-tab" data-category="searching">Searching</button>
+  <button class="category-tab" data-category="sorting">Sorting</button>
+  <button class="category-tab" data-category="graphs">Graphs</button>
+  <button class="category-tab" data-category="dynamic-programming">Dynamic Programming</button>
+  <button class="category-tab" data-category="recursion">Recursion</button>
+  <button class="category-tab" data-category="quiz">Quiz</button>
+  <button class="category-tab" data-category="compare">Compare</button>
+  <button class="category-tab" data-category="labs">Labs</button>
+</nav>
+
+<section class="learning-overview" id="learningOverview" aria-live="polite">
+  <div class="learning-overview-copy">
+    <p class="learning-eyebrow">LEARNING PATH</p>
+    <h1 id="learningCategoryTitle">Data Structures</h1>
+    <p id="learningCategoryDescription">Understand the building blocks used to organize and process data.</p>
+    <div class="learning-overview-meta">
+      <span id="learningTopicCount">7 topics</span>
+      <span class="learning-meta-dot">•</span>
+      <span id="learningCategoryProgress">0 completed</span>
+    </div>
+  </div>
+  <div class="learning-progress-card">
+    <div class="learning-progress-top">
+      <span>YOUR LEARNING PROGRESS</span>
+      <strong id="learningProgressPercent">0%</strong>
+    </div>
+    <div class="learning-progress-track"><span id="learningProgressFill"></span></div>
+    <div class="learning-progress-bottom">
+      <span id="learningExploredCount">0 explored</span>
+      <button type="button" class="learning-complete-btn" id="markTopicComplete" disabled>Mark topic complete</button>
+    </div>
+  </div>
+</section>
+
+<nav class="tabs" id="tabs">
+  <button class="tab active" data-module="linkedlist" data-category="data-structures" style="--accent: var(--accent-linkedlist)">Linked List</button>
+  <button class="tab" data-module="doublylinkedlist" data-category="data-structures" style="--accent: var(--accent-dll)">Doubly Linked List</button>
+  <button class="tab" data-module="stack" data-category="data-structures" style="--accent: var(--accent-stack)">Stack</button>
+  <button class="tab" data-module="simplequeue" data-category="data-structures" style="--accent: var(--accent-simplequeue)">Queue</button>
+  <button class="tab" data-module="queue" data-category="data-structures" style="--accent: var(--accent-queue)">Circular Queue</button>
+  <button class="tab" data-module="bst" data-category="data-structures" style="--accent: var(--accent-bst)">Binary Search Tree</button>
+  <button class="tab" data-module="heap" data-category="data-structures" style="--accent: var(--accent-heap)">Heap</button>
+
+  <button class="tab" data-module="linearsearch" data-category="searching" style="--accent: var(--accent-linearsearch)">Linear Search</button>
+  <button class="tab" data-module="binarysearch" data-category="searching" style="--accent: var(--accent-binarysearch)">Binary Search</button>
+
+  <button class="tab" data-module="bubblesort" data-category="sorting" style="--accent: var(--accent-bubblesort)">Bubble Sort</button>
+  <button class="tab" data-module="insertionsort" data-category="sorting" style="--accent: var(--accent-insertionsort)">Insertion Sort</button>
+  <button class="tab" data-module="selectionsort" data-category="sorting" style="--accent: var(--accent-selectionsort)">Selection Sort</button>
+  <button class="tab" data-module="quicksort" data-category="sorting" style="--accent: var(--accent-quicksort)">Quick Sort</button>
+  <button class="tab" data-module="heapsort" data-category="sorting" style="--accent: var(--accent-heapsort)">Heap Sort</button>
+  <button class="tab" data-module="mergesort" data-category="sorting" style="--accent: var(--accent-merge)">Merge Sort</button>
+
+  <button class="tab" data-module="dfs" data-category="graphs" style="--accent: var(--accent-dfs)">DFS</button>
+  <button class="tab" data-module="bfs" data-category="graphs" style="--accent: var(--accent-bfs)">BFS</button>
+  <button class="tab" data-module="dijkstra" data-category="graphs" style="--accent: var(--accent-dijkstra)">Dijkstra</button>
+
+  <button class="tab" data-module="knapsack" data-category="dynamic-programming" style="--accent: var(--accent-knapsack)">Knapsack</button>
+  <button class="tab" data-module="fibonaccidp" data-category="dynamic-programming" style="--accent: var(--accent-fibonaccidp)">Fibonacci (DP)</button>
+  <button class="tab" data-module="lcs" data-category="dynamic-programming" style="--accent: var(--accent-lcs)">Longest Common Subsequence</button>
+
+  <button class="tab" data-module="recursion" data-category="recursion" style="--accent: var(--accent-recursion)">Factorial (Recursion)</button>
+  <button class="tab" data-module="fibonaccirecursive" data-category="recursion" style="--accent: var(--accent-fibonacci)">Fibonacci (Recursion)</button>
+  <button class="tab" data-module="hanoi" data-category="recursion" style="--accent: var(--accent-hanoi)">Tower of Hanoi</button>
+
+  <button class="tab" data-module="quiz" data-category="quiz" style="--accent: var(--accent-quiz)">Predict Next Step</button>
+  <button class="tab" data-module="compare" data-category="compare" style="--accent: var(--accent-compare)">Algorithm Comparison</button>
+
+  <button class="tab" data-module="playground" data-category="labs" style="--accent: var(--accent-playground)">Algorithm Playground</button>
+  <button class="tab" data-module="complexitylab" data-category="labs" style="--accent: var(--accent-complexitylab)">Complexity Lab</button>
+  <button class="tab" data-module="edgecases" data-category="labs" style="--accent: var(--accent-edgecases)">Edge Case Lab</button>
+  <button class="tab" data-module="recursiontree" data-category="labs" style="--accent: var(--accent-recursiontree)">Recursion Tree</button>
+  <button class="tab" data-module="graphbuilder" data-category="labs" style="--accent: var(--accent-graphbuilder)">Graph Builder</button>
+</nav>
+
+<main class="workspace">
+
+  <!-- ===================== LINKED LIST ===================== -->
+  <section class="module active" id="module-linkedlist" style="--accent: var(--accent-linkedlist)">
+    <div class="code-pane">
+      <div class="code-pane-label">code</div>
+      <pre class="code-block" id="code-linkedlist"><code><span data-line="1">class Node:</span>
+<span data-line="2">    def __init__(self, data):</span>
+<span data-line="3">        self.data = data</span>
+<span data-line="4">        self.next = None</span>
+<span data-line="5"></span>
+<span data-line="22">def traverse(self):</span>
+<span data-line="23">    current = self.head</span>
+<span data-line="24">    while current:</span>
+<span data-line="25">        visit(current)</span>
+<span data-line="26">        current = current.next</span>
+<span data-line="27">    return</span>
+<span data-line="30">def insert(self, value):</span>
+<span data-line="31">    new_node = Node(value)</span>
+<span data-line="33">    new_node.next = self.head; self.head = new_node</span>
+<span data-line="37">    current = current.next</span>
+<span data-line="38">    current.next = new_node</span>
+<span data-line="39">    # done</span></code></pre>
+    </div>
+
+    <div class="viz-pane">
+      <div class="controls-row">
+        <input type="text" id="ll-value" placeholder="value e.g. 42" />
+        <select id="ll-position">
+          <option value="tail">insert at tail</option>
+          <option value="head">insert at head</option>
+        </select>
+        <button class="btn" id="ll-insert">Insert Node</button>
+        <button class="btn" id="ll-delete">Delete Node</button>
+        <button class="btn" id="ll-traverse">Traversal</button>
+        <button class="btn btn-ghost" id="ll-reset">Reset List</button>
+      </div>
+      <div class="canvas-wrap">
+        <svg id="ll-svg" viewBox="0 0 900 260" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+      <div class="step-status" id="ll-status">Enter a value and choose an action to begin.</div>
+      <div class="step-player" id="ll-player">
+        <button class="btn-icon" data-action="prev">⏮</button>
+        <button class="btn-icon" data-action="playpause">▶</button>
+        <button class="btn-icon" data-action="next">⏭</button>
+        <div class="progress-track"><div class="progress-fill"></div></div>
+        <span class="step-count">0 / 0</span>
+        <button class="btn-icon btn-speed" data-action="speed">1x</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== CIRCULAR QUEUE ===================== -->
+  <section class="module" id="module-queue" style="--accent: var(--accent-queue)">
+    <div class="code-pane">
+      <div class="code-pane-label">code</div>
+      <pre class="code-block" id="code-queue"><code><span data-line="12">def is_full(self):</span>
+<span data-line="13">    return self.count == self.capacity</span>
+<span data-line="16">def is_empty(self):</span>
+<span data-line="17">    return self.count == 0</span>
+<span data-line="21">def enqueue(self, item):</span>
+<span data-line="23">    if self.is_full(): return</span>
+<span data-line="25">    self.rear = (self.rear + 1) % capacity</span>
+<span data-line="26">    self.queue[self.rear] = item</span>
+<span data-line="27">    self.count += 1</span>
+<span data-line="31">def dequeue(self):</span>
+<span data-line="33">    if self.is_empty(): return None</span>
+<span data-line="35">    item = self.queue[self.front]</span>
+<span data-line="37">    self.front = (self.front + 1) % capacity</span></code></pre>
+    </div>
+
+    <div class="viz-pane">
+      <div class="controls-row">
+        <input type="number" id="cq-capacity" placeholder="capacity" value="6" min="2" max="10" style="width:90px" />
+        <button class="btn btn-ghost" id="cq-create">Set Capacity</button>
+        <input type="text" id="cq-value" placeholder="value e.g. 42" />
+        <button class="btn" id="cq-enqueue">Enqueue</button>
+        <button class="btn" id="cq-dequeue">Dequeue</button>
+      </div>
+      <div class="canvas-wrap">
+        <svg id="cq-svg" viewBox="0 0 900 360" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+      <div class="step-status" id="cq-status">Set a capacity, then enqueue or dequeue values.</div>
+      <div class="step-player" id="cq-player">
+        <button class="btn-icon" data-action="prev">⏮</button>
+        <button class="btn-icon" data-action="playpause">▶</button>
+        <button class="btn-icon" data-action="next">⏭</button>
+        <div class="progress-track"><div class="progress-fill"></div></div>
+        <span class="step-count">0 / 0</span>
+        <button class="btn-icon btn-speed" data-action="speed">1x</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== MERGE SORT ===================== -->
+  <section class="module" id="module-mergesort" style="--accent: var(--accent-merge)">
+    <div class="code-pane">
+      <div class="code-pane-label">code</div>
+      <pre class="code-block" id="code-mergesort"><code><span data-line="1">def merge_sort(lst):</span>
+<span data-line="3">    if len(lst) <= 1:</span>
+<span data-line="4">        return lst</span>
+<span data-line="6">    mid = len(lst) // 2</span>
+<span data-line="8">    left = merge_sort(lst[:mid])</span>
+<span data-line="10">    right = merge_sort(lst[mid:])</span>
+<span data-line="13">    return merge(left, right)</span>
+<span data-line="15">def merge(left, right):</span>
+<span data-line="24">    if left[i] < right[j]:</span>
+<span data-line="26">        output.append(left[i]); i += 1</span>
+<span data-line="28">        output.append(right[j]); j += 1</span>
+<span data-line="35">    return output</span></code></pre>
+    </div>
+
+    <div class="viz-pane">
+      <div class="controls-row">
+        <input type="text" id="ms-array" placeholder="e.g. 6,8,1,4,5,3,7,9" value="6,8,1,4,5,3,7,9" />
+        <button class="btn" id="ms-run">Sort</button>
+      </div>
+      <div class="detail-panel" id="ms-detail">
+        <div class="detail-empty">Press Sort to see each comparison, with pointers, spelled out here.</div>
+      </div>
+      <div class="canvas-wrap canvas-wrap-tall">
+        <svg id="ms-svg" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+      <div class="step-status" id="ms-status">Enter comma-separated numbers and press Sort.</div>
+      <div class="step-player" id="ms-player">
+        <button class="btn-icon" data-action="prev">⏮</button>
+        <button class="btn-icon" data-action="playpause">▶</button>
+        <button class="btn-icon" data-action="next">⏭</button>
+        <div class="progress-track"><div class="progress-fill"></div></div>
+        <span class="step-count">0 / 0</span>
+        <button class="btn-icon btn-speed" data-action="speed">1x</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== BINARY SEARCH ===================== -->
+  <section class="module" id="module-binarysearch" style="--accent: var(--accent-binarysearch)">
+    <div class="code-pane">
+      <div class="code-pane-label">code</div>
+      <pre class="code-block" id="code-binarysearch"><code><span data-line="1">def binary_search(arr, target):</span>
+<span data-line="2">    arr = sorted(arr)</span>
+<span data-line="3">    low, high = 0, len(arr) - 1</span>
+<span data-line="4">    while low <= high:</span>
+<span data-line="4">        mid = (low + high) // 2</span>
+<span data-line="5">        if arr[mid] == target:</span>
+<span data-line="5">            return mid</span>
+<span data-line="7">        elif arr[mid] < target:</span>
+<span data-line="7">            low = mid + 1</span>
+<span data-line="9">        else:</span>
+<span data-line="9">            high = mid - 1</span>
+<span data-line="11">    return -1  # not found</span></code></pre>
+    </div>
+
+    <div class="viz-pane">
+      <div class="controls-row">
+        <input type="text" id="bs-array" placeholder="e.g. 2,5,8,12,16,23,38,45,56,72,91" value="2,5,8,12,16,23,38,45,56,72,91" />
+        <input type="text" id="bs-target" placeholder="target" value="23" style="width:90px" />
+        <button class="btn" id="bs-run">Search</button>
+      </div>
+      <div class="canvas-wrap">
+        <svg id="bs-svg" viewBox="0 0 900 200" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+      <div class="step-status" id="bs-status">Enter a sorted array and a target value, then press Search.</div>
+      <div class="step-player" id="bs-player">
+        <button class="btn-icon" data-action="prev">⏮</button>
+        <button class="btn-icon" data-action="playpause">▶</button>
+        <button class="btn-icon" data-action="next">⏭</button>
+        <div class="progress-track"><div class="progress-fill"></div></div>
+        <span class="step-count">0 / 0</span>
+        <button class="btn-icon btn-speed" data-action="speed">1x</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== BUBBLE SORT ===================== -->
+  <section class="module" id="module-bubblesort" style="--accent: var(--accent-bubblesort)">
+    <div class="code-pane">
+      <div class="code-pane-label">code</div>
+      <pre class="code-block" id="code-bubblesort"><code><span data-line="1">def bubble_sort(arr):</span>
+<span data-line="3">    for i in range(len(arr) - 1):</span>
+<span data-line="3">        for j in range(len(arr) - i - 1):</span>
+<span data-line="5">            if arr[j] > arr[j + 1]:</span>
+<span data-line="5">                arr[j], arr[j+1] = arr[j+1], arr[j]</span>
+<span data-line="9">    return arr</span></code></pre>
+    </div>
+
+    <div class="viz-pane">
+      <div class="controls-row">
+        <input type="text" id="bb-array" placeholder="e.g. 5,2,9,1,7,3" value="5,2,9,1,7,3" />
+        <button class="btn" id="bb-run">Sort</button>
+      </div>
+      <div class="canvas-wrap">
+        <svg id="bb-svg" viewBox="0 0 900 180" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+      <div class="step-status" id="bb-status">Enter comma-separated numbers and press Sort.</div>
+      <div class="step-player" id="bb-player">
+        <button class="btn-icon" data-action="prev">⏮</button>
+        <button class="btn-icon" data-action="playpause">▶</button>
+        <button class="btn-icon" data-action="next">⏭</button>
+        <div class="progress-track"><div class="progress-fill"></div></div>
+        <span class="step-count">0 / 0</span>
+        <button class="btn-icon btn-speed" data-action="speed">1x</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== LINEAR SEARCH ===================== -->
+  <section class="module" id="module-linearsearch" style="--accent: var(--accent-linearsearch)">
+    <div class="code-pane">
+      <div class="code-pane-label">code</div>
+      <pre class="code-block" id="code-linearsearch"><code><span data-line="1">def linear_search(arr, target):</span>
+<span data-line="3">    for i in range(len(arr)):</span>
+<span data-line="4">        if arr[i] == target:</span>
+<span data-line="4">            return i</span>
+<span data-line="7">    return -1  # not found</span></code></pre>
+    </div>
+
+    <div class="viz-pane">
+      <div class="controls-row">
+        <input type="text" id="ls-array" placeholder="e.g. 5,2,9,1,7,3" value="5,2,9,1,7,3" />
+        <input type="text" id="ls-target" placeholder="target" value="7" style="width:90px" />
+        <button class="btn" id="ls-run">Search</button>
+      </div>
+      <div class="canvas-wrap">
+        <svg id="ls-svg" viewBox="0 0 900 200" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+      <div class="step-status" id="ls-status">Enter an array and a target value, then press Search.</div>
+      <div class="step-player" id="ls-player">
+        <button class="btn-icon" data-action="prev">⏮</button>
+        <button class="btn-icon" data-action="playpause">▶</button>
+        <button class="btn-icon" data-action="next">⏭</button>
+        <div class="progress-track"><div class="progress-fill"></div></div>
+        <span class="step-count">0 / 0</span>
+        <button class="btn-icon btn-speed" data-action="speed">1x</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== INSERTION SORT ===================== -->
+  <section class="module" id="module-insertionsort" style="--accent: var(--accent-insertionsort)">
+    <div class="code-pane">
+      <div class="code-pane-label">code</div>
+      <pre class="code-block" id="code-insertionsort"><code><span data-line="1">def insertion_sort(arr):</span>
+<span data-line="3">    for i in range(1, len(arr)):</span>
+<span data-line="3">        key = arr[i]</span>
+<span data-line="5">        j = i - 1</span>
+<span data-line="5">        while j >= 0 and arr[j] > key:</span>
+<span data-line="6">            arr[j+1] = arr[j]</span>
+<span data-line="6">            j -= 1</span>
+<span data-line="8">        arr[j+1] = key</span>
+<span data-line="10">    return arr</span></code></pre>
+    </div>
+
+    <div class="viz-pane">
+      <div class="controls-row">
+        <input type="text" id="is-array" placeholder="e.g. 5,2,9,1,7,3" value="5,2,9,1,7,3" />
+        <button class="btn" id="is-run">Sort</button>
+      </div>
+      <div class="canvas-wrap">
+        <svg id="is-svg" viewBox="0 0 900 200" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+      <div class="step-status" id="is-status">Enter comma-separated numbers and press Sort.</div>
+      <div class="step-player" id="is-player">
+        <button class="btn-icon" data-action="prev">⏮</button>
+        <button class="btn-icon" data-action="playpause">▶</button>
+        <button class="btn-icon" data-action="next">⏭</button>
+        <div class="progress-track"><div class="progress-fill"></div></div>
+        <span class="step-count">0 / 0</span>
+        <button class="btn-icon btn-speed" data-action="speed">1x</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== SELECTION SORT ===================== -->
+  <section class="module" id="module-selectionsort" style="--accent: var(--accent-selectionsort)">
+    <div class="code-pane">
+      <div class="code-pane-label">code</div>
+      <pre class="code-block" id="code-selectionsort"><code><span data-line="1">def selection_sort(arr):</span>
+<span data-line="3">    for i in range(len(arr) - 1):</span>
+<span data-line="3">        min_index = i</span>
+<span data-line="5">        for j in range(i + 1, len(arr)):</span>
+<span data-line="6">            if arr[j] < arr[min_index]:</span>
+<span data-line="6">                min_index = j</span>
+<span data-line="8">        arr[i], arr[min_index] = arr[min_index], arr[i]</span>
+<span data-line="10">    return arr</span></code></pre>
+    </div>
+
+    <div class="viz-pane">
+      <div class="controls-row">
+        <input type="text" id="ss-array" placeholder="e.g. 5,2,9,1,7,3" value="5,2,9,1,7,3" />
+        <button class="btn" id="ss-run">Sort</button>
+      </div>
+      <div class="canvas-wrap">
+        <svg id="ss-svg" viewBox="0 0 900 200" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+      <div class="step-status" id="ss-status">Enter comma-separated numbers and press Sort.</div>
+      <div class="step-player" id="ss-player">
+        <button class="btn-icon" data-action="prev">⏮</button>
+        <button class="btn-icon" data-action="playpause">▶</button>
+        <button class="btn-icon" data-action="next">⏭</button>
+        <div class="progress-track"><div class="progress-fill"></div></div>
+        <span class="step-count">0 / 0</span>
+        <button class="btn-icon btn-speed" data-action="speed">1x</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== QUICK SORT ===================== -->
+  <section class="module" id="module-quicksort" style="--accent: var(--accent-quicksort)">
+    <div class="code-pane">
+      <div class="code-pane-label">code</div>
+      <pre class="code-block" id="code-quicksort"><code><span data-line="1">def quick_sort(arr, low, high):</span>
+<span data-line="1">    if low < high:</span>
+<span data-line="3">        pi = partition(arr, low, high)</span>
+<span data-line="3">        quick_sort(arr, low, pi - 1)</span>
+<span data-line="3">        quick_sort(arr, pi + 1, high)</span>
+<span data-line="6">def partition(arr, low, high):</span>
+<span data-line="6">    pivot = arr[high]</span>
+<span data-line="6">    i = low - 1</span>
+<span data-line="6">    for j in range(low, high):</span>
+<span data-line="6">        if arr[j] <= pivot:</span>
+<span data-line="8">            i += 1</span>
+<span data-line="8">            arr[i], arr[j] = arr[j], arr[i]</span>
+<span data-line="11">    arr[i+1], arr[high] = arr[high], arr[i+1]</span>
+<span data-line="11">    return i + 1</span></code></pre>
+    </div>
+
+    <div class="viz-pane">
+      <div class="controls-row">
+        <input type="text" id="qs-array" placeholder="e.g. 5,2,9,1,7,3,8,4" value="5,2,9,1,7,3,8,4" />
+        <button class="btn" id="qs-run">Sort</button>
+      </div>
+      <div class="canvas-wrap">
+        <svg id="qs-svg" viewBox="0 0 900 230" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+      <div class="step-status" id="qs-status">Enter comma-separated numbers and press Sort.</div>
+      <div class="step-player" id="qs-player">
+        <button class="btn-icon" data-action="prev">⏮</button>
+        <button class="btn-icon" data-action="playpause">▶</button>
+        <button class="btn-icon" data-action="next">⏭</button>
+        <div class="progress-track"><div class="progress-fill"></div></div>
+        <span class="step-count">0 / 0</span>
+        <button class="btn-icon btn-speed" data-action="speed">1x</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== STACK ===================== -->
+  <section class="module" id="module-stack" style="--accent: var(--accent-stack)">
+    <div class="code-pane">
+      <div class="code-pane-label">code</div>
+      <pre class="code-block" id="code-stack"><code><span data-line="1">class Stack:</span>
+<span data-line="2">    def __init__(self):</span>
+<span data-line="2">        self.items = []</span>
+<span data-line="3">    def push(self, value):</span>
+<span data-line="4">        self.items.append(value)</span>
+<span data-line="7">    def pop(self):</span>
+<span data-line="8">        return self.items.pop()</span>
+<span data-line="12">    def peek(self):</span>
+<span data-line="12">        return self.items[-1]</span></code></pre>
+    </div>
+
+    <div class="viz-pane">
+      <div class="controls-row">
+        <input type="text" id="st-value" placeholder="value e.g. 42" />
+        <button class="btn" id="st-push">Push</button>
+        <button class="btn" id="st-pop">Pop</button>
+        <button class="btn btn-ghost" id="st-peek">Peek</button>
+      </div>
+      <div class="canvas-wrap">
+        <svg id="st-svg" viewBox="0 0 400 360" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+      <div class="step-status" id="st-status">Push a value to begin.</div>
+      <div class="step-player" id="st-player">
+        <button class="btn-icon" data-action="prev">⏮</button>
+        <button class="btn-icon" data-action="playpause">▶</button>
+        <button class="btn-icon" data-action="next">⏭</button>
+        <div class="progress-track"><div class="progress-fill"></div></div>
+        <span class="step-count">0 / 0</span>
+        <button class="btn-icon btn-speed" data-action="speed">1x</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== QUEUE (simple) ===================== -->
+  <section class="module" id="module-simplequeue" style="--accent: var(--accent-simplequeue)">
+    <div class="code-pane">
+      <div class="code-pane-label">code</div>
+      <pre class="code-block" id="code-simplequeue"><code><span data-line="1">class Queue:</span>
+<span data-line="2">    def __init__(self):</span>
+<span data-line="2">        self.items = []</span>
+<span data-line="3">    def enqueue(self, value):</span>
+<span data-line="4">        self.items.append(value)</span>
+<span data-line="7">    def dequeue(self):</span>
+<span data-line="8">        return self.items.pop(0)</span></code></pre>
+    </div>
+
+    <div class="viz-pane">
+      <div class="controls-row">
+        <input type="text" id="sq-value" placeholder="value e.g. 42" />
+        <button class="btn" id="sq-enqueue">Enqueue</button>
+        <button class="btn" id="sq-dequeue">Dequeue</button>
+      </div>
+      <div class="canvas-wrap">
+        <svg id="sq-svg" viewBox="0 0 900 180" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+      <div class="step-status" id="sq-status">Enqueue a value to begin.</div>
+      <div class="step-player" id="sq-player">
+        <button class="btn-icon" data-action="prev">⏮</button>
+        <button class="btn-icon" data-action="playpause">▶</button>
+        <button class="btn-icon" data-action="next">⏭</button>
+        <div class="progress-track"><div class="progress-fill"></div></div>
+        <span class="step-count">0 / 0</span>
+        <button class="btn-icon btn-speed" data-action="speed">1x</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== DOUBLY LINKED LIST ===================== -->
+  <section class="module" id="module-doublylinkedlist" style="--accent: var(--accent-dll)">
+    <div class="code-pane">
+      <div class="code-pane-label">code</div>
+      <pre class="code-block" id="code-doublylinkedlist"><code><span data-line="1">class Node:</span>
+<span data-line="2">    def __init__(self, data):</span>
+<span data-line="2">        self.data = data</span>
+<span data-line="2">        self.next = None</span>
+<span data-line="2">        self.prev = None</span>
+<span data-line="4">def insert(self, value):</span>
+<span data-line="4">    new_node = Node(value)</span>
+<span data-line="6">    new_node.next = self.head</span>
+<span data-line="6">    self.head.prev = new_node; self.head = new_node</span>
+<span data-line="9">    current.next = new_node</span>
+<span data-line="10">    new_node.prev = current</span>
+<span data-line="21">def traverse_forward(self):</span>
+<span data-line="22">    current = current.next</span>
+<span data-line="26">def traverse_backward(self):</span>
+<span data-line="27">    current = current.prev</span></code></pre>
+    </div>
+
+    <div class="viz-pane">
+      <div class="controls-row">
+        <input type="text" id="dll-value" placeholder="value e.g. 42" />
+        <select id="dll-position">
+          <option value="tail">insert at tail</option>
+          <option value="head">insert at head</option>
+        </select>
+        <button class="btn" id="dll-insert">Insert Node</button>
+        <button class="btn" id="dll-delete">Delete Node</button>
+        <button class="btn" id="dll-forward">Traverse \u2192</button>
+        <button class="btn" id="dll-backward">Traverse \u2190</button>
+        <button class="btn btn-ghost" id="dll-reset">Reset List</button>
+      </div>
+      <div class="canvas-wrap">
+        <svg id="dll-svg" viewBox="0 0 900 320" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+      <div class="step-status" id="dll-status">Enter a value and choose an action to begin.</div>
+      <div class="step-player" id="dll-player">
+        <button class="btn-icon" data-action="prev">⏮</button>
+        <button class="btn-icon" data-action="playpause">▶</button>
+        <button class="btn-icon" data-action="next">⏭</button>
+        <div class="progress-track"><div class="progress-fill"></div></div>
+        <span class="step-count">0 / 0</span>
+        <button class="btn-icon btn-speed" data-action="speed">1x</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== BINARY SEARCH TREE ===================== -->
+  <section class="module" id="module-bst" style="--accent: var(--accent-bst)">
+    <div class="code-pane">
+      <div class="code-pane-label">code</div>
+      <pre class="code-block" id="code-bst"><code><span data-line="1">class Node:</span>
+<span data-line="1">    def __init__(self, value):</span>
+<span data-line="1">        self.value = value</span>
+<span data-line="1">        self.left = self.right = None</span>
+<span data-line="3">def insert(node, value):</span>
+<span data-line="5">    if value < node.value:</span>
+<span data-line="6">        node.left = insert(node.left, value)</span>
+<span data-line="8">    elif value > node.value:</span>
+<span data-line="8">        node.right = insert(node.right, value)</span>
+<span data-line="10">    return node</span>
+<span data-line="13">def search(node, value):</span>
+<span data-line="15">    if node is None or node.value == value:</span>
+<span data-line="16">        return node</span>
+<span data-line="18">    if value < node.value:</span>
+<span data-line="18">        return search(node.left, value)</span>
+<span data-line="20">    return search(node.right, value)</span></code></pre>
+    </div>
+
+    <div class="viz-pane">
+      <div class="controls-row">
+        <input type="text" id="bst-value" placeholder="value e.g. 42" />
+        <button class="btn" id="bst-insert">Insert</button>
+        <button class="btn" id="bst-search">Search</button>
+        <button class="btn btn-ghost" id="bst-reset">Reset Tree</button>
+      </div>
+      <div class="canvas-wrap canvas-wrap-tall">
+        <svg id="bst-svg" viewBox="0 0 700 400" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+      <div class="step-status" id="bst-status">Insert a value to begin.</div>
+      <div class="step-player" id="bst-player">
+        <button class="btn-icon" data-action="prev">⏮</button>
+        <button class="btn-icon" data-action="playpause">▶</button>
+        <button class="btn-icon" data-action="next">⏭</button>
+        <div class="progress-track"><div class="progress-fill"></div></div>
+        <span class="step-count">0 / 0</span>
+        <button class="btn-icon btn-speed" data-action="speed">1x</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== HEAP ===================== -->
+  <section class="module" id="module-heap" style="--accent: var(--accent-heap)">
+    <div class="code-pane">
+      <div class="code-pane-label">code</div>
+      <pre class="code-block" id="code-heap"><code><span data-line="3">def insert(self, value):</span>
+<span data-line="3">    self.heap.append(value)</span>
+<span data-line="6">    i = len(self.heap) - 1</span>
+<span data-line="6">    while i > 0 and self.heap[parent(i)] < self.heap[i]:</span>
+<span data-line="7">        swap(i, parent(i))</span>
+<span data-line="9">        i = parent(i)</span>
+<span data-line="12">def extract_max(self):</span>
+<span data-line="13">    max_val = self.heap[0]</span>
+<span data-line="15">    self.heap[0] = self.heap.pop()</span>
+<span data-line="20">    sift_down(0)</span>
+<span data-line="25">    return max_val</span></code></pre>
+    </div>
+
+    <div class="viz-pane">
+      <div class="controls-row">
+        <input type="text" id="hp-value" placeholder="value e.g. 42" />
+        <button class="btn" id="hp-insert">Insert</button>
+        <button class="btn" id="hp-extract">Extract Max</button>
+        <button class="btn btn-ghost" id="hp-reset">Reset Heap</button>
+      </div>
+      <div class="canvas-wrap canvas-wrap-tall">
+        <svg id="hp-svg" viewBox="0 0 700 400" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+      <div class="step-status" id="hp-status">Insert a value to begin.</div>
+      <div class="step-player" id="hp-player">
+        <button class="btn-icon" data-action="prev">⏮</button>
+        <button class="btn-icon" data-action="playpause">▶</button>
+        <button class="btn-icon" data-action="next">⏭</button>
+        <div class="progress-track"><div class="progress-fill"></div></div>
+        <span class="step-count">0 / 0</span>
+        <button class="btn-icon btn-speed" data-action="speed">1x</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== HEAP SORT ===================== -->
+  <section class="module" id="module-heapsort" style="--accent: var(--accent-heapsort)">
+    <div class="code-pane">
+      <div class="code-pane-label">code</div>
+      <pre class="code-block" id="code-heapsort"><code><span data-line="1">def heap_sort(arr):</span>
+<span data-line="1">    n = len(arr)</span>
+<span data-line="1">    for i in range(n // 2 - 1, -1, -1):</span>
+<span data-line="5">        sift_down(arr, n, i)</span>
+<span data-line="10">    for end in range(n - 1, 0, -1):</span>
+<span data-line="13">        arr[0], arr[end] = arr[end], arr[0]</span>
+<span data-line="13">        sift_down(arr, end, 0)</span>
+<span data-line="16">    return arr</span></code></pre>
+    </div>
+
+    <div class="viz-pane">
+      <div class="controls-row">
+        <input type="text" id="hs-array" placeholder="e.g. 5,2,9,1,7,3" value="5,2,9,1,7,3" />
+        <button class="btn" id="hs-run">Sort</button>
+      </div>
+      <div class="canvas-wrap canvas-wrap-tall">
+        <svg id="hs-svg" viewBox="0 0 700 400" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+      <div class="step-status" id="hs-status">Enter comma-separated numbers and press Sort.</div>
+      <div class="step-player" id="hs-player">
+        <button class="btn-icon" data-action="prev">⏮</button>
+        <button class="btn-icon" data-action="playpause">▶</button>
+        <button class="btn-icon" data-action="next">⏭</button>
+        <div class="progress-track"><div class="progress-fill"></div></div>
+        <span class="step-count">0 / 0</span>
+        <button class="btn-icon btn-speed" data-action="speed">1x</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== DFS ===================== -->
+  <section class="module" id="module-dfs" style="--accent: var(--accent-dfs)">
+    <div class="code-pane">
+      <div class="code-pane-label">code</div>
+      <pre class="code-block" id="code-dfs"><code><span data-line="1">def dfs(graph, start):</span>
+<span data-line="3">    stack = [start]</span>
+<span data-line="6">    while stack:</span>
+<span data-line="6">        node = stack.pop()</span>
+<span data-line="8">        if node in visited: continue</span>
+<span data-line="8">        visited.add(node)</span>
+<span data-line="10">        for neighbor in reversed(graph[node]):</span>
+<span data-line="10">            if neighbor not in visited:</span>
+<span data-line="10">                stack.append(neighbor)</span></code></pre>
+      <div class="code-pane-label" style="border-top: 1px solid var(--border)">adjacency matrix</div>
+      <div id="dfs-matrix" style="padding: 12px 14px;"></div>
+    </div>
+
+    <div class="viz-pane">
+      <div class="controls-row">
+        <input type="text" id="dfs-edges" placeholder="e.g. A-B,A-C,B-D,C-D,D-E" value="A-B,A-C,B-D,C-D,D-E" />
+        <input type="text" id="dfs-start" placeholder="start node" value="A" style="width:90px" />
+        <button class="btn" id="dfs-run">Run DFS</button>
+      </div>
+      <div class="canvas-wrap">
+        <svg id="dfs-svg" viewBox="0 0 440 380" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+      <div class="detail-panel" id="dfs-detail" style="min-height:auto; padding:10px 14px;">
+        <div class="detail-empty">Frontier and visit order will appear here.</div>
+      </div>
+      <div class="step-status" id="dfs-status">Enter an edge list and a start node, then press Run DFS.</div>
+      <div class="step-player" id="dfs-player">
+        <button class="btn-icon" data-action="prev">⏮</button>
+        <button class="btn-icon" data-action="playpause">▶</button>
+        <button class="btn-icon" data-action="next">⏭</button>
+        <div class="progress-track"><div class="progress-fill"></div></div>
+        <span class="step-count">0 / 0</span>
+        <button class="btn-icon btn-speed" data-action="speed">1x</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== BFS ===================== -->
+  <section class="module" id="module-bfs" style="--accent: var(--accent-bfs)">
+    <div class="code-pane">
+      <div class="code-pane-label">code</div>
+      <pre class="code-block" id="code-bfs"><code><span data-line="1">def bfs(graph, start):</span>
+<span data-line="3">    queue = [start]</span>
+<span data-line="3">    visited = {start}</span>
+<span data-line="6">    while queue:</span>
+<span data-line="6">        node = queue.pop(0)</span>
+<span data-line="9">        for neighbor in graph[node]:</span>
+<span data-line="9">            if neighbor not in visited:</span>
+<span data-line="9">                visited.add(neighbor)</span>
+<span data-line="9">                queue.append(neighbor)</span></code></pre>
+      <div class="code-pane-label" style="border-top: 1px solid var(--border)">adjacency matrix</div>
+      <div id="bfs-matrix" style="padding: 12px 14px;"></div>
+    </div>
+
+    <div class="viz-pane">
+      <div class="controls-row">
+        <input type="text" id="bfs-edges" placeholder="e.g. A-B,A-C,B-D,C-D,D-E" value="A-B,A-C,B-D,C-D,D-E" />
+        <input type="text" id="bfs-start" placeholder="start node" value="A" style="width:90px" />
+        <button class="btn" id="bfs-run">Run BFS</button>
+      </div>
+      <div class="canvas-wrap">
+        <svg id="bfs-svg" viewBox="0 0 440 380" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+      <div class="detail-panel" id="bfs-detail" style="min-height:auto; padding:10px 14px;">
+        <div class="detail-empty">Frontier and visit order will appear here.</div>
+      </div>
+      <div class="step-status" id="bfs-status">Enter an edge list and a start node, then press Run BFS.</div>
+      <div class="step-player" id="bfs-player">
+        <button class="btn-icon" data-action="prev">⏮</button>
+        <button class="btn-icon" data-action="playpause">▶</button>
+        <button class="btn-icon" data-action="next">⏭</button>
+        <div class="progress-track"><div class="progress-fill"></div></div>
+        <span class="step-count">0 / 0</span>
+        <button class="btn-icon btn-speed" data-action="speed">1x</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== KNAPSACK ===================== -->
+  <section class="module" id="module-knapsack" style="--accent: var(--accent-knapsack)">
+    <div class="code-pane">
+      <div class="code-pane-label">code</div>
+      <pre class="code-block" id="code-knapsack"><code><span data-line="2">dp = [[0]*(cap+1) for _ in range(n+1)]</span>
+<span data-line="2"></span>
+<span data-line="5">for i in range(1, n+1):</span>
+<span data-line="5">    for w in range(cap+1):</span>
+<span data-line="5">        if weight[i] > w:</span>
+<span data-line="5">            dp[i][w] = dp[i-1][w]</span>
+<span data-line="8">        else:</span>
+<span data-line="8">            take = dp[i-1][w-weight[i]] + value[i]</span>
+<span data-line="8">            skip = dp[i-1][w]</span>
+<span data-line="10">            dp[i][w] = max(take, skip)</span>
+<span data-line="13">return dp[n][cap]</span></code></pre>
+      <div class="code-pane-label" style="border-top: 1px solid var(--border)">items</div>
+      <div id="ks-items" class="knapsack-items" style="padding: 12px 14px;"></div>
+    </div>
+
+    <div class="viz-pane">
+      <div class="controls-row">
+        <input type="text" id="ks-weights" placeholder="weights e.g. 1,3,4,5" value="1,3,4,5" />
+        <input type="text" id="ks-values" placeholder="values e.g. 1,4,5,7" value="1,4,5,7" />
+        <input type="number" id="ks-capacity" placeholder="capacity" value="7" style="width:90px" />
+        <button class="btn" id="ks-run">Solve</button>
+      </div>
+      <div class="detail-panel" id="ks-table" style="min-height:auto; padding:12px 14px;">
+        <div class="detail-empty">Press Solve to build the table.</div>
+      </div>
+      <div class="step-status" id="ks-status">Enter weights, values, and a capacity, then press Solve.</div>
+      <div class="step-player" id="ks-player">
+        <button class="btn-icon" data-action="prev">⏮</button>
+        <button class="btn-icon" data-action="playpause">▶</button>
+        <button class="btn-icon" data-action="next">⏭</button>
+        <div class="progress-track"><div class="progress-fill"></div></div>
+        <span class="step-count">0 / 0</span>
+        <button class="btn-icon btn-speed" data-action="speed">1x</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== DIJKSTRA ===================== -->
+  <section class="module" id="module-dijkstra" style="--accent: var(--accent-dijkstra)">
+    <div class="code-pane">
+      <div class="code-pane-label">code</div>
+      <pre class="code-block" id="code-dijkstra"><code><span data-line="3">dist = {node: infinity for node in graph}</span>
+<span data-line="3">dist[start] = 0</span>
+<span data-line="6">while unvisited:</span>
+<span data-line="6">    current = min(unvisited, key=dist.get)</span>
+<span data-line="9">    for neighbor, weight in graph[current]:</span>
+<span data-line="11">        new_dist = dist[current] + weight</span>
+<span data-line="11">        if new_dist < dist[neighbor]:</span>
+<span data-line="11">            dist[neighbor] = new_dist</span>
+<span data-line="14">return dist</span></code></pre>
+      <div class="code-pane-label" style="border-top: 1px solid var(--border)">adjacency matrix</div>
+      <div id="dij-matrix" style="padding: 12px 14px;"></div>
+    </div>
+
+    <div class="viz-pane">
+      <div class="controls-row">
+        <input type="text" id="dij-edges" placeholder="e.g. A-B:4,A-C:1,C-B:2,B-D:1,C-D:5" value="A-B:4,A-C:1,C-B:2,B-D:1,C-D:5" />
+        <input type="text" id="dij-start" placeholder="start node" value="A" style="width:90px" />
+        <button class="btn" id="dij-run">Run Dijkstra</button>
+      </div>
+      <div class="canvas-wrap">
+        <svg id="dij-svg" viewBox="0 0 440 380" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+      <div class="detail-panel" id="dij-detail" style="min-height:auto; padding:10px 14px;">
+        <div class="detail-empty">Distances will appear here.</div>
+      </div>
+      <div class="step-status" id="dij-status">Enter a weighted edge list and a start node, then press Run Dijkstra.</div>
+      <div class="step-player" id="dij-player">
+        <button class="btn-icon" data-action="prev">⏮</button>
+        <button class="btn-icon" data-action="playpause">▶</button>
+        <button class="btn-icon" data-action="next">⏭</button>
+        <div class="progress-track"><div class="progress-fill"></div></div>
+        <span class="step-count">0 / 0</span>
+        <button class="btn-icon btn-speed" data-action="speed">1x</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== RECURSION (FACTORIAL) ===================== -->
+  <section class="module" id="module-recursion" style="--accent: var(--accent-recursion)">
+    <div class="code-pane">
+      <div class="code-pane-label">code</div>
+      <pre class="code-block" id="code-recursion"><code><span data-line="1">def factorial(n):</span>
+<span data-line="2"></span>
+<span data-line="3">    if n <= 1:</span>
+<span data-line="3">        return 1</span>
+<span data-line="6">    else:</span>
+<span data-line="6">        return n * factorial(n - 1)</span></code></pre>
+    </div>
+
+    <div class="viz-pane">
+      <div class="controls-row">
+        <input type="number" id="rec-n" placeholder="n e.g. 5" value="5" min="0" max="10" style="width:90px" />
+        <button class="btn" id="rec-run">Run</button>
+      </div>
+      <div class="canvas-wrap">
+        <svg id="rec-svg" viewBox="0 0 700 160" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+      <div class="step-status" id="rec-status">Enter a number and press Run to trace the call stack.</div>
+      <div class="step-player" id="rec-player">
+        <button class="btn-icon" data-action="prev">⏮</button>
+        <button class="btn-icon" data-action="playpause">▶</button>
+        <button class="btn-icon" data-action="next">⏭</button>
+        <div class="progress-track"><div class="progress-fill"></div></div>
+        <span class="step-count">0 / 0</span>
+        <button class="btn-icon btn-speed" data-action="speed">1x</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== FIBONACCI (RECURSIVE) ===================== -->
+  <section class="module" id="module-fibonaccirecursive" style="--accent: var(--accent-fibonacci)">
+    <div class="code-pane">
+      <div class="code-pane-label">code</div>
+      <pre class="code-block" id="code-fibonaccirecursive"><code><span data-line="1">def fib(n):</span>
+<span data-line="2"></span>
+<span data-line="3">    if n <= 1:</span>
+<span data-line="3">        return n</span>
+<span data-line="6">    return fib(n - 1) + fib(n - 2)</span>
+<span data-line="8"></span>
+<span data-line="8"># Note: this naive version recomputes the same</span>
+<span data-line="8"># sub-problems many times over — O(2^n) calls.</span></code></pre>
+    </div>
+
+    <div class="viz-pane">
+      <div class="controls-row">
+        <input type="number" id="fibr-n" placeholder="n e.g. 6" value="6" min="0" max="8" style="width:90px" />
+        <button class="btn" id="fibr-run">Run</button>
+      </div>
+      <div class="canvas-wrap canvas-wrap-tall">
+        <svg id="fibr-svg" viewBox="0 0 700 400" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+      <div class="step-status" id="fibr-status">Enter a number (0\u20138) and press Run to trace the call tree.</div>
+      <div class="step-player" id="fibr-player">
+        <button class="btn-icon" data-action="prev">⏮</button>
+        <button class="btn-icon" data-action="playpause">▶</button>
+        <button class="btn-icon" data-action="next">⏭</button>
+        <div class="progress-track"><div class="progress-fill"></div></div>
+        <span class="step-count">0 / 0</span>
+        <button class="btn-icon btn-speed" data-action="speed">1x</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== TOWER OF HANOI ===================== -->
+  <section class="module" id="module-hanoi" style="--accent: var(--accent-hanoi)">
+    <div class="code-pane">
+      <div class="code-pane-label">code</div>
+      <pre class="code-block" id="code-hanoi"><code><span data-line="1">def hanoi(n, source, target, aux):</span>
+<span data-line="1">    if n == 0:</span>
+<span data-line="1">        return</span>
+<span data-line="2">    hanoi(n - 1, source, aux, target)</span>
+<span data-line="3">    move(source, target)</span>
+<span data-line="4">    hanoi(n - 1, aux, target, source)</span></code></pre>
+    </div>
+
+    <div class="viz-pane">
+      <div class="controls-row">
+        <input type="number" id="hn-disks" placeholder="disks e.g. 4" value="4" min="1" max="6" style="width:90px" />
+        <button class="btn" id="hn-run">Run</button>
+      </div>
+      <div class="canvas-wrap">
+        <svg id="hn-svg" viewBox="0 0 700 300" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+      <div class="step-status" id="hn-status">Enter a number of disks (1\u20136) and press Run.</div>
+      <div class="step-player" id="hn-player">
+        <button class="btn-icon" data-action="prev">⏮</button>
+        <button class="btn-icon" data-action="playpause">▶</button>
+        <button class="btn-icon" data-action="next">⏭</button>
+        <div class="progress-track"><div class="progress-fill"></div></div>
+        <span class="step-count">0 / 0</span>
+        <button class="btn-icon btn-speed" data-action="speed">1x</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== FIBONACCI (DP) ===================== -->
+  <section class="module" id="module-fibonaccidp" style="--accent: var(--accent-fibonaccidp)">
+    <div class="code-pane">
+      <div class="code-pane-label">code</div>
+      <pre class="code-block" id="code-fibonaccidp"><code><span data-line="2">dp = [0] * (n + 1)</span>
+<span data-line="2">dp[1] = 1</span>
+<span data-line="5">for i in range(2, n + 1):</span>
+<span data-line="5">    dp[i] = dp[i-1] + dp[i-2]</span>
+<span data-line="7">return dp[n]</span></code></pre>
+    </div>
+
+    <div class="viz-pane">
+      <div class="controls-row">
+        <input type="number" id="fibd-n" placeholder="n e.g. 10" value="10" min="0" max="20" style="width:90px" />
+        <button class="btn" id="fibd-run">Run</button>
+      </div>
+      <div class="canvas-wrap">
+        <svg id="fibd-svg" viewBox="0 0 900 180" preserveAspectRatio="xMidYMid meet"></svg>
+      </div>
+      <div class="step-status" id="fibd-status">Enter a number and press Run.</div>
+      <div class="step-player" id="fibd-player">
+        <button class="btn-icon" data-action="prev">⏮</button>
+        <button class="btn-icon" data-action="playpause">▶</button>
+        <button class="btn-icon" data-action="next">⏭</button>
+        <div class="progress-track"><div class="progress-fill"></div></div>
+        <span class="step-count">0 / 0</span>
+        <button class="btn-icon btn-speed" data-action="speed">1x</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== LONGEST COMMON SUBSEQUENCE ===================== -->
+  <section class="module" id="module-lcs" style="--accent: var(--accent-lcs)">
+    <div class="code-pane">
+      <div class="code-pane-label">code</div>
+      <pre class="code-block" id="code-lcs"><code><span data-line="2">dp = 2D table, all zeros</span>
+<span data-line="5">for i in range(1, len(a)+1):</span>
+<span data-line="5">    for j in range(1, len(b)+1):</span>
+<span data-line="5">        if a[i-1] == b[j-1]:</span>
+<span data-line="5">            dp[i][j] = dp[i-1][j-1] + 1</span>
+<span data-line="8">        else:</span>
+<span data-line="8">            dp[i][j] = max(dp[i-1][j], dp[i][j-1])</span>
+<span data-line="11">return dp[-1][-1]</span></code></pre>
+    </div>
+
+    <div class="viz-pane">
+      <div class="controls-row">
+        <input type="text" id="lcs-a" placeholder="string A e.g. ABCBDAB" value="ABCBDAB" />
+        <input type="text" id="lcs-b" placeholder="string B e.g. BDCABA" value="BDCABA" />
+        <button class="btn" id="lcs-run">Solve</button>
+      </div>
+      <div class="detail-panel" id="lcs-table" style="min-height:auto; padding:12px 14px;">
+        <div class="detail-empty">Press Solve to build the table.</div>
+      </div>
+      <div class="step-status" id="lcs-status">Enter two strings and press Solve.</div>
+      <div class="step-player" id="lcs-player">
+        <button class="btn-icon" data-action="prev">⏮</button>
+        <button class="btn-icon" data-action="playpause">▶</button>
+        <button class="btn-icon" data-action="next">⏭</button>
+        <div class="progress-track"><div class="progress-fill"></div></div>
+        <span class="step-count">0 / 0</span>
+        <button class="btn-icon btn-speed" data-action="speed">1x</button>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ===================== PREDICT NEXT STEP QUIZ ===================== -->
+  <section class="module learning-module" id="module-quiz" style="--accent: var(--accent-quiz)">
+    <div class="learning-sidebar">
+      <div class="lab-kicker">Interactive Practice</div>
+      <h2>Predict the Next Step</h2>
+      <p>Read the current state of a real algorithm execution, then predict exactly what it does next.</p>
+      <div class="controls-stack">
+        <label>Algorithm
+          <select id="quiz-algorithm">
+            <option value="mixed">Mixed Algorithms</option>
+            <option value="binary">Binary Search</option>
+            <option value="linear">Linear Search</option>
+            <option value="bubble">Bubble Sort</option>
+            <option value="insertion">Insertion Sort</option>
+            <option value="selection">Selection Sort</option>
+            <option value="quick">Quick Sort</option>
+          </select>
+        </label>
+        <button class="btn" id="quiz-new">New Question</button>
+      </div>
+      <div class="quiz-score-card">
+        <span>Score</span><strong id="quiz-score">0 / 0</strong>
+        <div class="quiz-score-track"><div id="quiz-score-fill"></div></div>
+      </div>
+      <div class="mini-note">Questions are generated from the same step engines used by the visualizer, so the answer follows the real algorithm state.</div>
+    </div>
+
+    <div class="viz-pane learning-content">
+      <div class="lab-header">
+        <div>
+          <div class="lab-kicker" id="quiz-label">Question</div>
+          <h2 id="quiz-title">Predict what happens next</h2>
+        </div>
+        <span class="difficulty-pill">Step reasoning</span>
+      </div>
+
+      <div class="quiz-state-card">
+        <div class="quiz-state-top">
+          <span class="state-label">CURRENT STATE</span>
+          <span id="quiz-step-number" class="step-chip">Step 0</span>
+        </div>
+        <div id="quiz-array" class="lab-array"></div>
+        <p id="quiz-current-action" class="current-action">Choose an algorithm and start a question.</p>
+        <div id="quiz-context" class="state-context"></div>
+      </div>
+
+      <div class="quiz-question-card">
+        <h3>What happens next?</h3>
+        <div id="quiz-options" class="quiz-options"></div>
+        <div id="quiz-feedback" class="quiz-feedback" aria-live="polite"></div>
+        <div class="quiz-actions">
+          <button class="btn btn-ghost" id="quiz-reveal" disabled>Show Answer</button>
+          <button class="btn" id="quiz-next" disabled>Next Question →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== ALGORITHM COMPARISON ===================== -->
+  <section class="module learning-module compare-module" id="module-compare" style="--accent: var(--accent-compare)">
+    <div class="learning-sidebar">
+      <div class="lab-kicker">Performance Lab</div>
+      <h2>Algorithm Comparison</h2>
+      <p>Run two sorting algorithms on the exact same input. Each side keeps its own execution position so you can see both strategies clearly.</p>
+      <div class="controls-stack">
+        <label>Same input for both
+          <input id="compare-input" type="text" value="28, 5, 23, 14, 3, 27, 2, 4" placeholder="e.g. 8, 3, 6, 2, 7, 1">
+        </label>
+        <div class="compare-select-grid">
+          <label>Algorithm A
+            <select id="compare-a">
+              <option value="bubble">Bubble Sort</option>
+              <option value="insertion">Insertion Sort</option>
+              <option value="selection">Selection Sort</option>
+              <option value="quick">Quick Sort</option>
+              <option value="heap">Heap Sort</option>
+            </select>
+          </label>
+          <label>Algorithm B
+            <select id="compare-b">
+              <option value="quick">Quick Sort</option>
+              <option value="bubble">Bubble Sort</option>
+              <option value="insertion">Insertion Sort</option>
+              <option value="selection">Selection Sort</option>
+              <option value="heap">Heap Sort</option>
+            </select>
+          </label>
+        </div>
+        <div class="controls-row">
+          <button class="btn" id="compare-start">Start Comparison</button>
+          <button class="btn btn-ghost" id="compare-random">New Input</button>
+        </div>
+      </div>
+      <div class="mini-note"><strong>How comparison works:</strong> both algorithms receive the identical input, but each has an independent step counter. If one finishes early, it stays visible at its final sorted state while the other continues.</div>
+    </div>
+
+    <div class="viz-pane learning-content">
+      <div class="compare-hero">
+        <div class="lab-header">
+          <div>
+            <div class="lab-kicker">Same input. Different strategy.</div>
+            <h2>Sorting Race</h2>
+            <p class="compare-subtitle">Watch both algorithms at the same time — then compare what they actually did.</p>
+          </div>
+          <div class="race-controls">
+            <button class="btn-icon" id="compare-prev">⏮</button>
+            <button class="btn-icon" id="compare-play">▶</button>
+            <button class="btn-icon" id="compare-next">⏭</button>
+            <button class="btn-icon btn-speed" id="compare-speed">1x</button>
+          </div>
+        </div>
+        <div class="compare-input-strip"><span>Same Input</span><div id="compare-input-preview"></div><b id="compare-input-size">8 values</b></div>
+      </div>
+
+      <div class="comparison-grid">
+        <article class="algo-race-card race-card-a" id="compare-card-a">
+          <div class="race-card-head">
+            <div class="algo-title-row"><span class="algo-letter">A</span><div><span>ALGORITHM A</span><h3 id="compare-name-a">Bubble Sort</h3></div></div>
+            <span id="compare-status-a" class="race-status">READY</span>
+          </div>
+          <div class="race-meta"><span id="compare-complexity-a">O(n²)</span><span id="compare-step-a" class="step-chip">0 / 0</span></div>
+          <div id="compare-array-a" class="lab-array race-array"></div>
+          <div class="race-action"><span class="action-icon">🔍</span><p id="compare-desc-a">Press Start Comparison to begin.</p></div>
+          <div class="side-progress"><div id="compare-side-progress-a"></div></div>
+          <div class="side-controls">
+            <button class="btn-icon" id="compare-a-prev">◀</button>
+            <button class="btn-icon" id="compare-a-play">▶</button>
+            <button class="btn-icon" id="compare-a-next">▶</button>
+            <button class="btn-icon" id="compare-a-last">⏭</button>
+          </div>
+          <div class="metrics-grid">
+            <div><span>Comparisons</span><strong id="compare-comparisons-a">0</strong></div>
+            <div><span>Swaps / Moves</span><strong id="compare-swaps-a">0</strong></div>
+            <div><span>Total Steps</span><strong id="compare-total-a">0</strong></div>
+          </div>
+        </article>
+
+        <article class="algo-race-card race-card-b" id="compare-card-b">
+          <div class="race-card-head">
+            <div class="algo-title-row"><span class="algo-letter">B</span><div><span>ALGORITHM B</span><h3 id="compare-name-b">Quick Sort</h3></div></div>
+            <span id="compare-status-b" class="race-status">READY</span>
+          </div>
+          <div class="race-meta"><span id="compare-complexity-b">O(n log n) avg</span><span id="compare-step-b" class="step-chip">0 / 0</span></div>
+          <div id="compare-array-b" class="lab-array race-array"></div>
+          <div class="race-action"><span class="action-icon">🎯</span><p id="compare-desc-b">Press Start Comparison to begin.</p></div>
+          <div class="side-progress"><div id="compare-side-progress-b"></div></div>
+          <div class="side-controls">
+            <button class="btn-icon" id="compare-b-prev">◀</button>
+            <button class="btn-icon" id="compare-b-play">▶</button>
+            <button class="btn-icon" id="compare-b-next">▶</button>
+            <button class="btn-icon" id="compare-b-last">⏭</button>
+          </div>
+          <div class="metrics-grid">
+            <div><span>Comparisons</span><strong id="compare-comparisons-b">0</strong></div>
+            <div><span>Swaps / Moves</span><strong id="compare-swaps-b">0</strong></div>
+            <div><span>Total Steps</span><strong id="compare-total-b">0</strong></div>
+          </div>
+        </article>
+      </div>
+
+      <div id="compare-verdict" class="comparison-verdict"><strong>Ready to compare.</strong> Both algorithms will remain visible throughout the run.</div>
+      <div class="comparison-summary" id="compare-summary">
+        <div class="summary-heading"><div><div class="lab-kicker">Results</div><h3>Comparison Summary</h3></div><span id="compare-summary-note">Run both algorithms to generate the result.</span></div>
+        <div class="summary-table-wrap"><table><thead><tr><th>Metric</th><th id="summary-head-a">Algorithm A</th><th id="summary-head-b">Algorithm B</th><th>Lower is better</th></tr></thead><tbody>
+          <tr><td>Comparisons</td><td id="summary-comp-a">—</td><td id="summary-comp-b">—</td><td id="summary-comp-winner">—</td></tr>
+          <tr><td>Swaps / Moves</td><td id="summary-moves-a">—</td><td id="summary-moves-b">—</td><td id="summary-moves-winner">—</td></tr>
+          <tr><td>Recorded Steps</td><td id="summary-steps-a">—</td><td id="summary-steps-b">—</td><td id="summary-steps-winner">—</td></tr>
+          <tr><td>Time Complexity</td><td id="summary-complexity-a">—</td><td id="summary-complexity-b">—</td><td>See theory</td></tr>
+        </tbody></table></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== LEARNING LABS ===================== -->
+  <section class="module lab-module" id="module-playground" style="--accent: var(--accent-playground)">
+    <div class="lab-shell">
+      <aside class="learning-sidebar lab-sidebar">
+        <div class="lab-kicker">Experiment Lab</div>
+        <h2>Algorithm Playground</h2>
+        <p>Change the input, choose an algorithm, and watch the real execution respond. Try sorted, reversed, random, and duplicate-heavy data.</p>
+        <div class="controls-stack">
+          <label>Algorithm
+            <select id="pg-algorithm">
+              <option value="bubble">Bubble Sort</option><option value="insertion">Insertion Sort</option><option value="selection">Selection Sort</option><option value="quick">Quick Sort</option><option value="heap">Heap Sort</option><option value="merge">Merge Sort</option><option value="linear">Linear Search</option><option value="binary">Binary Search</option>
+            </select>
+          </label>
+          <label>Input array
+            <input id="pg-input" type="text" value="8, 3, 6, 2, 7, 1, 5, 4" />
+          </label>
+          <label id="pg-target-wrap" hidden>Search target
+            <input id="pg-target" type="number" value="7" />
+          </label>
+          <div class="controls-row"><button class="btn" id="pg-run">Run Experiment</button><button class="btn btn-ghost" id="pg-random">Random</button></div>
+          <div class="preset-row"><button class="chip-btn" data-preset="random">Random</button><button class="chip-btn" data-preset="sorted">Sorted</button><button class="chip-btn" data-preset="reverse">Reverse</button><button class="chip-btn" data-preset="duplicates">Duplicates</button></div>
+        </div>
+        <div class="lab-stat-strip"><div><span>Steps</span><strong id="pg-steps">0</strong></div><div><span>Input size</span><strong id="pg-size">0</strong></div></div>
+      </aside>
+      <div class="learning-content lab-content">
+        <div class="lab-header"><div><div class="lab-kicker">Change the experiment</div><h2 id="pg-title">Algorithm Playground</h2></div><span class="difficulty-pill">Hands-on</span></div>
+        <div class="playground-card"><div id="pg-array" class="lab-array"></div><p id="pg-status" class="race-description">Choose an input and run an experiment.</p></div>
+        <div class="step-player" id="pg-player"><button class="btn-icon" data-action="prev">⏮</button><button class="btn-icon" data-action="playpause">▶</button><button class="btn-icon" data-action="next">⏭</button><div class="progress-track"><div class="progress-fill"></div></div><span class="step-count">0 / 0</span><button class="btn-icon btn-speed" data-action="speed">1x</button></div>
+        <div class="insight-card" id="pg-insight"><strong>Experiment idea</strong><span>Try the same algorithm with sorted and reverse-sorted input and compare the execution length.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="module lab-module" id="module-complexitylab" style="--accent: var(--accent-complexitylab)">
+    <div class="lab-shell">
+      <aside class="learning-sidebar lab-sidebar"><div class="lab-kicker">Performance Lab</div><h2>Complexity Lab</h2><p>Run controlled experiments and see how execution steps grow as input size increases.</p><div class="controls-stack"><label>Algorithm<select id="cx-algorithm"><option value="bubble">Bubble Sort</option><option value="insertion">Insertion Sort</option><option value="selection">Selection Sort</option><option value="quick">Quick Sort</option><option value="heap">Heap Sort</option><option value="merge">Merge Sort</option></select></label><label>Input pattern<select id="cx-pattern"><option value="random">Random</option><option value="sorted">Sorted</option><option value="reverse">Reverse sorted</option></select></label><label>Maximum size<select id="cx-max"><option value="32">32</option><option value="48">48</option><option value="64">64</option></select></label><button class="btn" id="cx-run">Run Complexity Test</button></div><div class="mini-note">These are visualization-step counts, not CPU timings. They make growth patterns easy to understand without pretending the browser is a benchmark suite.</div></aside>
+      <div class="learning-content lab-content"><div class="lab-header"><div><div class="lab-kicker">See Big-O grow</div><h2 id="cx-title">Complexity Growth</h2></div><span class="difficulty-pill">Experimental</span></div><div class="complexity-hero"><div class="big-complexity" id="cx-bigo">O(n²)</div><div><strong id="cx-summary">Run a test to generate the growth curve.</strong><span id="cx-note">The input size is increased while the same algorithm is used.</span></div></div><div class="complexity-chart" id="cx-chart" aria-label="Execution steps by input size"></div>
+        <div class="complexity-insights" id="cx-insights">
+          <div><span>Observed growth</span><strong id="cx-observed-growth">—</strong></div>
+          <div><span>Theoretical class</span><strong id="cx-theory-class">—</strong></div>
+          <div><span>Growth ratio</span><strong id="cx-growth-ratio">—</strong></div>
+        </div>
+        <div class="complexity-table-wrap"><table class="complexity-table"><thead><tr><th>Input n</th><th>Observed steps</th><th>Steps / n</th><th>Interpretation</th></tr></thead><tbody id="cx-table-body"><tr><td colspan="4">Run a test to populate the analysis.</td></tr></tbody></table></div>
+        <div class="complexity-results" id="cx-results"></div>
+        <div class="analysis-toolbar">
+          <div><div class="lab-kicker">Go beyond one algorithm</div><h3>Complexity Comparison Matrix</h3><p>Run the same input sizes across every sorting algorithm and see which strategies scale better for the selected pattern.</p></div>
+          <div class="analysis-actions"><button class="btn" id="cx-matrix-run">Run Matrix</button><button class="btn btn-ghost" id="cx-export">Export CSV</button></div>
+        </div>
+        <div class="matrix-wrap" id="cx-matrix-wrap"><div class="detail-empty">Run the matrix to compare algorithms on the same experimental conditions.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="module lab-module" id="module-edgecases" style="--accent: var(--accent-edgecases)">
+    <div class="lab-shell"><aside class="learning-sidebar lab-sidebar"><div class="lab-kicker">Think Like a Programmer</div><h2>Edge Case Lab</h2><p>See how the same algorithm behaves on inputs that often expose hidden assumptions.</p><div class="controls-stack"><label>Algorithm<select id="edge-algorithm"><option value="bubble">Bubble Sort</option><option value="insertion">Insertion Sort</option><option value="selection">Selection Sort</option><option value="quick">Quick Sort</option><option value="binary">Binary Search</option></select></label><label>Scenario<select id="edge-scenario"><option value="normal">Normal</option><option value="sorted">Already sorted</option><option value="reverse">Reverse sorted</option><option value="duplicates">Many duplicates</option><option value="single">Single element</option><option value="empty">Empty input</option></select></label><label id="edge-target-wrap" hidden>Search target<input id="edge-target" type="number" value="5"></label><button class="btn" id="edge-run">Test Edge Case</button></div></aside><div class="learning-content lab-content"><div class="lab-header"><div><div class="lab-kicker">What changes?</div><h2 id="edge-title">Edge Case Explorer</h2></div><span class="difficulty-pill">Reasoning</span></div><div class="edge-case-banner" id="edge-banner">Pick a scenario and run it.</div><div id="edge-array" class="lab-array edge-array"></div>
+        <div class="edge-metrics" id="edge-metrics"></div>
+        <div class="edge-analysis-card" id="edge-analysis">
+          <div class="edge-analysis-head"><div><div class="lab-kicker">Automatic edge-case report</div><h3>Robustness Check</h3></div><button class="btn btn-ghost" id="edge-run-all">Run All Cases</button></div>
+          <div class="edge-report-grid" id="edge-report-grid"><div class="detail-empty">Run an edge case or choose “Run All Cases” to generate a report.</div></div>
+        </div>
+        <div class="insight-card" id="edge-insight"><strong>Why test edge cases?</strong><span>They reveal assumptions that normal examples can hide.</span></div>
+        <div class="edge-diagnostics" id="edge-diagnostics"><div class="lab-kicker">Engineering checklist</div><h3>What should you watch for?</h3><div id="edge-checklist" class="diagnostic-list"><div class="detail-empty">Run a case to generate targeted checks.</div></div></div>
+        <div class="edge-case-actions"><button class="btn btn-ghost" id="edge-export">Export Report CSV</button></div>
+      </div></div>
+  </section>
+
+  <section class="module lab-module" id="module-recursiontree" style="--accent: var(--accent-recursiontree)">
+    <div class="lab-shell"><aside class="learning-sidebar lab-sidebar"><div class="lab-kicker">Call Tree Explorer</div><h2>Recursion Tree</h2><p>Follow every recursive call, branch, base case, and return. Fibonacci is especially useful because the tree exposes repeated work.</p><div class="controls-stack"><label>Problem<select id="rt-algorithm"><option value="fib">Fibonacci (Recursive)</option><option value="factorial">Factorial (Recursive)</option></select></label><label>n<input id="rt-n" type="number" min="0" max="8" value="5"></label><button class="btn" id="rt-run">Build Tree</button></div><div class="lab-stat-strip"><div><span>Calls</span><strong id="rt-calls">0</strong></div><div><span>Result</span><strong id="rt-result">—</strong></div></div></aside><div class="learning-content lab-content"><div class="lab-header"><div><div class="lab-kicker">Every call matters</div><h2 id="rt-title">Recursive Call Tree</h2></div><span class="difficulty-pill">Visual reasoning</span></div><div class="canvas-wrap canvas-wrap-tall recursion-lab-canvas"><svg id="rt-svg" viewBox="0 0 700 500" preserveAspectRatio="xMidYMid meet"></svg></div><div class="step-player" id="rt-player"><button class="btn-icon" data-action="prev">⏮</button><button class="btn-icon" data-action="playpause">▶</button><button class="btn-icon" data-action="next">⏭</button><div class="progress-track"><div class="progress-fill"></div></div><span class="step-count">0 / 0</span><button class="btn-icon btn-speed" data-action="speed">1x</button></div><div class="step-status" id="rt-status">Build a tree to begin.</div></div></div>
+  </section>
+
+  <section class="module lab-module" id="module-graphbuilder" style="--accent: var(--accent-graphbuilder)">
+    <div class="lab-shell"><aside class="learning-sidebar lab-sidebar"><div class="lab-kicker">Build Your Own Graph</div><h2>Graph Builder</h2><p>Create a graph, choose an algorithm, and watch it traverse your structure. Use A-B,B-C,C-D for edges.</p><div class="controls-stack"><label>Edges<input id="gb-edges" type="text" value="A-B,A-C,B-D,C-D,D-E"></label><div class="compare-select-grid"><label>Algorithm<select id="gb-algorithm"><option value="bfs">BFS</option><option value="dfs">DFS</option><option value="dijkstra">Dijkstra</option></select></label><label>Start<select id="gb-start"></select></label></div><label id="gb-directed-wrap"><input id="gb-directed" type="checkbox"> Directed graph</label><button class="btn" id="gb-run">Run Graph</button><button class="btn btn-ghost" id="gb-sample">Load Weighted Sample</button></div><div class="mini-note">For Dijkstra, use weighted edges like A-B:4,B-C:2,A-C:7. The builder automatically switches to the weighted parser.</div></aside><div class="learning-content lab-content"><div class="lab-header"><div><div class="lab-kicker">You build it. The algorithm explores it.</div><h2 id="gb-title">Interactive Graph</h2></div><span class="difficulty-pill">Hands-on</span></div><div class="canvas-wrap graph-builder-canvas"><svg id="gb-svg" viewBox="0 0 440 380" preserveAspectRatio="xMidYMid meet"></svg></div><div class="step-player" id="gb-player"><button class="btn-icon" data-action="prev">⏮</button><button class="btn-icon" data-action="playpause">▶</button><button class="btn-icon" data-action="next">⏭</button><div class="progress-track"><div class="progress-fill"></div></div><span class="step-count">0 / 0</span><button class="btn-icon btn-speed" data-action="speed">1x</button></div><div class="step-status" id="gb-status">Build a graph and run BFS, DFS, or Dijkstra.</div><div class="insight-card"><strong>Graph tip</strong><span>Try the same graph with BFS and DFS. Their traversal orders can differ even when they visit the same nodes.</span></div></div></div>
+  </section>
+
+</main>
+
+<script src="engines/linkedlist.js"></script>
+<script src="engines/circularqueue.js"></script>
+<script src="engines/mergesort.js"></script>
+<script src="engines/treeLayout.js"></script>
+<script src="engines/binarysearch.js"></script>
+<script src="engines/bubblesort.js"></script>
+<script src="engines/linearsearch.js"></script>
+<script src="engines/insertionsort.js"></script>
+<script src="engines/selectionsort.js"></script>
+<script src="engines/quicksort.js"></script>
+<script src="engines/stack.js"></script>
+<script src="engines/queue.js"></script>
+<script src="engines/doublylinkedlist.js"></script>
+<script src="engines/bst.js"></script>
+<script src="engines/heap.js"></script>
+<script src="engines/heapsort.js"></script>
+<script src="engines/graph.js"></script>
+<script src="engines/dfs.js"></script>
+<script src="engines/bfs.js"></script>
+<script src="engines/knapsack.js"></script>
+<script src="engines/weightedgraph.js"></script>
+<script src="engines/dijkstra.js"></script>
+<script src="engines/recursion.js"></script>
+<script src="engines/fibonaccirecursive.js"></script>
+<script src="engines/hanoi.js"></script>
+<script src="engines/fibonaccidp.js"></script>
+<script src="engines/lcs.js"></script>
+<script src="render/linkedlist.render.js"></script>
+<script src="render/queue.render.js"></script>
+<script src="render/mergesort.render.js"></script>
+<script src="render/mergesort.detail.js"></script>
+<script src="render/arrayCommon.js"></script>
+<script src="render/binarysearch.render.js"></script>
+<script src="render/bubblesort.render.js"></script>
+<script src="render/linearsearch.render.js"></script>
+<script src="render/insertionsort.render.js"></script>
+<script src="render/selectionsort.render.js"></script>
+<script src="render/quicksort.render.js"></script>
+<script src="render/stack.render.js"></script>
+<script src="render/simplequeue.render.js"></script>
+<script src="render/doublylinkedlist.render.js"></script>
+<script src="render/bst.render.js"></script>
+<script src="render/heap.render.js"></script>
+<script src="render/graph.render.js"></script>
+<script src="render/knapsack.render.js"></script>
+<script src="render/recursion.render.js"></script>
+<script src="render/fibonaccitree.render.js"></script>
+<script src="render/hanoi.render.js"></script>
+<script src="audio.js"></script>
+<script src="complexity-data.js"></script>
+<script src="render/complexity.render.js"></script>
+<script src="app.js"></script>
+<script src="learning-lab.js"></script>
+<script src="labs.js"></script>
+<script>attachComplexityPanels();</script>
+<script src="learning-platform.js"></script>
+<script src="vhs-dashboard.js?v=2"></script>
+<script src="vhs-detailed-progress.js"></script>
+<script src="vhs-extra-topics.js"></script>
+<script src="vhs-learning-upgrade.js"></script>
+<script type="module" src="auth.js"></script>
+</body>
+</html>

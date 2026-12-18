@@ -1,0 +1,22 @@
+VHS DETAILED PROGRESS TRACKING
+
+What's included:
+- Overall algorithm completion percentage and count.
+- Detailed counts for completed, explored, and remaining algorithms.
+- Category-by-category completion bars.
+- Recent activity list (started exploring, completed, reopened) with timestamps.
+- LeetCode completion count alongside algorithm progress.
+- Existing LeetCode checkboxes and algorithm progress are preserved.
+
+Storage:
+- Progress is saved in the browser's localStorage under dsa-learning-progress-v1.
+- LeetCode checkbox state remains under vhs-learning-topic-leetcode-completed-v1.
+- This version stores progress on the current browser/device. It does not yet synchronize progress across devices or Firebase accounts.
+
+Run:
+1. Extract this ZIP into a new folder.
+2. Open a terminal in that folder.
+3. Run: python3 -m http.server 5500
+4. Open: http://localhost:5500
+
+No Firebase configuration changes are required for this feature.

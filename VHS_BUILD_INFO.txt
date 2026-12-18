@@ -1,0 +1,8 @@
+VHS Stage 9 - Separate Learning Pages
+- Profile, category quiz, and theory now open as dedicated full-page views with a Back button.
+- Category quizzes remain accessible as the final subtopic in each category.
+- Preserves Firebase authentication, existing visualizers, learning labs, and the ten added step-based topic modules.
+- Ten added topics: Array Operations, Hash Table, Trie, Disjoint Set Union, Kruskal, Prim, Bellman-Ford, Topological Sort, Coin Change, Longest Increasing Subsequence.
+\nLeetCode-in-topics visibility fix: 2026-12-17\n
+
+2026-12-17 consolidated build: LeetCode + Detailed Progress + browser SpeechSynthesis narration; Daily Streak intentionally excluded.
